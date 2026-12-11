@@ -1,0 +1,213 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../assets/portrait.webp';
+import { socials, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="hero">
+  <div class="container grid">
+    <div class="copy">
+      <p class="eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        {t('hero.hello')}
+      </p>
+      <h1>{t('hero.title')}</h1>
+      <p class="lead">{t('hero.lead')}</p>
+      <div class="cta">
+        <a class="button primary" href="#experience">
+          {t('hero.cta')}
+          <span aria-hidden="true">↓</span>
+        </a>
+        <ul class="socials">
+          {
+            socials.slice(0, 2).map((s) => (
+              <li>
+                <a class="button ghost" href={s.href} rel="me noopener" target="_blank">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="portrait">
+      <Picture
+        src={portrait}
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        width={960}
+        height={1200}
+        fit="cover"
+        position="top"
+        widths={[320, 480, 640, 960]}
+        sizes="(max-width: 860px) 280px, 420px"
+        alt="Guillaume Camus"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(3.5rem, 10vw, 7.5rem) clamp(3rem, 8vw, 6rem);
+    overflow: clip;
+  }
+
+  /* Subtle grid + glow backdrop */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--fg-muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: oklch(0.72 0.17 150);
+    box-shadow: 0 0 0 4px oklch(0.72 0.17 150 / 0.2);
+  }
+
+  h1 {
+    margin-block: 1.5rem 1.25rem;
+    font-size: clamp(2.4rem, 6.2vw, 4.6rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    background: linear-gradient(180deg, var(--fg) 40%, color-mix(in oklch, var(--fg) 55%, var(--accent)));
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lead {
+    max-width: 38rem;
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    color: var(--fg-muted);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .socials {
+    display: contents;
+    list-style: none;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 3rem;
+    padding-inline: 1.4rem;
+    border-radius: 999px;
+    font-weight: 550;
+    font-size: 0.975rem;
+    text-decoration: none;
+    transition: transform 0.2s var(--ease), background-color 0.2s, border-color 0.2s;
+  }
+
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  .primary {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .ghost {
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .ghost:hover {
+    border-color: var(--accent);
+  }
+
+  .portrait {
+    position: relative;
+    justify-self: end;
+    width: min(100%, 400px);
+  }
+
+  .portrait::before {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--accent);
+    filter: blur(70px);
+    opacity: 0.45;
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 2.25rem;
+    border: 1px solid var(--border);
+    rotate: 2deg;
+    transition: rotate 0.5s var(--ease);
+  }
+
+  .portrait:hover :global(img) {
+    rotate: 0deg;
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .portrait {
+      grid-row: 1;
+      justify-self: start;
+      width: 150px;
+    }
+    .portrait :global(img) {
+      border-radius: 1.5rem;
+    }
+  }
+</style>

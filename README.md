@@ -1,41 +1,33 @@
-# Website
+# guiyomh.github.io
 
-This website is built using [Docusaurus 2](https://docusaurus.io/), a modern static website generator.
+Personal site of Guillaume Camus, built with [Astro](https://astro.build) and published on GitHub Pages.
+Available in English (`/`) and French (`/fr/`).
 
-### Installation
+## Development
 
-```
-$ yarn
-```
-
-### Local Development
-
-```
-$ yarn start
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # type-check + static build into ./dist
+npm run preview  # serve ./dist locally
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+## Editing content
 
-### Build
+| What | Where |
+| --- | --- |
+| Positions and education | `src/data/experiences.ts` |
+| Interface texts (EN / FR) | `src/i18n/ui.ts` |
+| Social links | `socials` in `src/i18n/ui.ts` |
+| Portrait / logos | `src/assets/` |
+| Colors, fonts, spacing | `src/styles/global.css` |
 
-```
-$ yarn build
-```
+Each company holds a list of `roles`, most recent first. A new role in the same company goes
+at the top of its `roles` (set `end` on the previous one); a new company goes at the top of
+`experiences`. Logos (white on transparent) are imported at the top of the same file; without
+one, the company's initial is shown.
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+## Deployment
 
-### Deployment
-
-Using SSH:
-
-```
-$ USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+Every push to `main` builds the site and publishes `dist/` to the `gh-pages` branch
+(`.github/workflows/deploy.yml`). Pull requests run a test build.

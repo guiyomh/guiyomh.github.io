@@ -1,0 +1,431 @@
+---
+import { Image } from 'astro:assets';
+import { education, experiences } from '../data/experiences';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
+
+const toDate = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, 1));
+};
+
+const formatMonth = (ym: string) =>
+  new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(toDate(ym));
+
+const duration = (start: string, end?: string) => {
+  const s = toDate(start);
+  const e = end ? toDate(end) : new Date();
+  const months = (e.getUTCFullYear() - s.getUTCFullYear()) * 12 + (e.getUTCMonth() - s.getUTCMonth());
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  const parts = [];
+  if (y) parts.push(`${y} ${y > 1 ? t('exp.years') : t('exp.year')}`);
+  if (m) parts.push(`${m} ${t('exp.month')}`);
+  return parts.join(' ');
+};
+
+const companies = experiences.map((c) => {
+  const start = c.roles[c.roles.length - 1].start;
+  const end = c.roles[0].end;
+  return { ...c, start, end };
+});
+---
+
+<section id="experience" class="section">
+  <div class="container">
+    <p class="eyebrow">02 — {t('exp.title')}</p>
+    <h2 class="section-title visually-hidden">{t('exp.title')}</h2>
+
+    <ol class="timeline">
+      {
+        companies.map((c) => (
+          <li class="item reveal">
+            <div class="when">
+              <span>{c.start.slice(0, 4)}</span>
+              <span aria-hidden="true">→</span>
+              {c.end ? <span>{c.end.slice(0, 4)}</span> : <span class="now">{t('exp.present')}</span>}
+              <span class="duration">{duration(c.start, c.end)}</span>
+            </div>
+
+            <span class="marker" aria-hidden="true" />
+
+            <article class="card body">
+              <header class="company-header">
+                <div class="logo">
+                  {c.logo ? (
+                    <Image src={c.logo} alt="" width={96} height={96} fit="contain" />
+                  ) : (
+                    <span class="initial" aria-hidden="true">{c.company[0]}</span>
+                  )}
+                </div>
+                <div>
+                  <h3>
+                    {c.website ? (
+                      <a href={c.website} target="_blank" rel="noopener">
+                        {c.company}
+                      </a>
+                    ) : (
+                      c.company
+                    )}
+                  </h3>
+                  <p class="location">{c.location}</p>
+                </div>
+              </header>
+
+              <ol class="roles">
+                {c.roles.map((r) => (
+                  <li class="role">
+                    <div class="role-head">
+                      <h4>{r.title[lang]}</h4>
+                      <p class="dates">
+                        <time datetime={r.start}>{formatMonth(r.start)}</time>
+                        {' – '}
+                        {r.end ? <time datetime={r.end}>{formatMonth(r.end)}</time> : t('exp.present')}
+                        <span class="sep" aria-hidden="true">·</span>
+                        {duration(r.start, r.end)}
+                      </p>
+                    </div>
+                    <p class="summary">{r.summary[lang]}</p>
+                    {r.highlights && (
+                      <ul class="highlights">
+                        {r.highlights[lang].map((h) => (
+                          <li>{h}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {r.stack && (
+                      <ul class="stack" aria-label="Stack">
+                        {r.stack.map((s) => (
+                          <li>{s}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="education reveal">
+      <h3 class="small-title">{t('exp.education')}</h3>
+      <ul>
+        {
+          education.map((e) => (
+            <li>
+              <span class="degree">{e.degree[lang]}</span>
+              <span class="school">{e.school}</span>
+              <span class="years">{e.years}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    --when-col: 9rem;
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  /* vertical rail */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: calc(var(--when-col) + 1.5rem);
+    width: 1px;
+    background: linear-gradient(var(--accent), var(--border) 60%, transparent);
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: var(--when-col) 3rem 1fr;
+    align-items: start;
+  }
+
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: 0.4rem;
+    padding-top: 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .now {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .duration {
+    flex-basis: 100%;
+    color: var(--fg-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .marker {
+    justify-self: center;
+    margin-top: 2rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    position: relative;
+    z-index: 1;
+  }
+
+  .item:first-child .marker {
+    background: var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+
+  .body {
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    transition: border-color 0.25s;
+  }
+
+  .body:hover {
+    border-color: color-mix(in oklch, var(--accent) 50%, var(--border));
+  }
+
+  .company-header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0.4rem;
+    border-radius: 0.85rem;
+    background: oklch(0.24 0.02 260);
+    border: 1px solid var(--border);
+  }
+
+  .logo :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .initial {
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .location {
+    margin-top: 0.15rem;
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+  }
+
+  .roles {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  /* roles inside one company: a small inner rail */
+  .role {
+    position: relative;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--border);
+  }
+
+  .role:first-child {
+    border-left-color: var(--accent);
+  }
+
+  .role-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 1.075rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .dates {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+  }
+
+  .sep {
+    margin-inline: 0.4rem;
+  }
+
+  .summary {
+    margin-top: 0.6rem;
+    color: var(--fg-muted);
+    max-width: 68ch;
+  }
+
+  .highlights {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--fg-muted);
+    font-size: 0.95rem;
+    max-width: 68ch;
+  }
+
+  .highlights li + li {
+    margin-top: 0.3rem;
+  }
+
+  .highlights li::marker {
+    color: var(--accent);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+  }
+
+  .stack li {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+  }
+
+  .education {
+    margin-top: 3rem;
+    margin-left: calc(9rem + 3rem);
+  }
+
+  .small-title {
+    font-size: 0.8125rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  .education ul {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  .education li {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--bg-elevated);
+  }
+
+  .degree {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .school {
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+
+  .years {
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+  }
+
+  @media (max-width: 760px) {
+    .timeline::before {
+      left: 0.4rem;
+    }
+    .item {
+      grid-template-columns: 1.5rem 1fr;
+      row-gap: 0.5rem;
+    }
+    .when {
+      grid-column: 2;
+      justify-content: flex-start;
+      text-align: left;
+      padding-top: 0;
+    }
+    .duration {
+      flex-basis: auto;
+      margin-left: 0.5rem;
+    }
+    .duration::before {
+      content: '· ';
+    }
+    .marker {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      margin-top: 0.35rem;
+    }
+    .body {
+      grid-column: 2;
+    }
+    .education {
+      margin-left: 1.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { languages, useTranslations, type Lang } from '../i18n/ui';
+import portrait from '../assets/portrait.webp';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const title = t('meta.title');
+const description = t('meta.description');
+const canonical = getAbsoluteLocaleUrl(lang, '');
+const ogImage = await getImage({ src: portrait, width: 1200, height: 1200, fit: 'cover', position: 'top', format: 'jpg' });
+const ogImageUrl = new URL(ogImage.src, Astro.site).href;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Guillaume Camus',
+  alternateName: 'Guiyomh',
+  url: 'https://guiyomh.github.io',
+  image: ogImageUrl,
+  jobTitle: 'Engineering Manager',
+  worksFor: { '@type': 'Organization', name: 'Ornikar', url: 'https://www.ornikar.com/' },
+  address: { '@type': 'PostalAddress', addressCountry: 'FR' },
+  knowsLanguage: ['fr', 'en'],
+  sameAs: ['https://www.linkedin.com/in/guillaumecamus/', 'https://github.com/guiyomh'],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      Object.keys(languages).map((l) => (
+        <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l as Lang, '')} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en', '')} />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta name="twitter:card" content="summary" />
+
+    <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16181f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+    <!-- Apply the theme before first paint to avoid a flash -->
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored ?? (prefersDark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t('nav.skip')}</a>
+    <slot />
+  </body>
+</html>

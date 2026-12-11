@@ -11,10 +11,10 @@
 
     // Use 'forwardPorts' to make a list of ports inside the container available locally.
     "forwardPorts": [
-        3000
+        4321
     ],
     "portsAttributes": {
-        "3000": {
+        "4321": {
             "label": "Application",
             "onAutoForward": "notify"
         }
