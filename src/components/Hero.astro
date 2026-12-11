@@ -1,7 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
 import portrait from '../assets/portrait.webp';
-import { socials, useTranslations, type Lang } from '../i18n/ui';
+import { experiences } from '../data/experiences';
+import { focus, socials, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -9,205 +10,215 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+const firstYear = Math.min(...experiences.flatMap((e) => e.roles.map((r) => Number(r.start.slice(0, 4)))));
+const years = new Date().getFullYear() - firstYear;
 ---
 
-<section class="hero">
-  <div class="container grid">
-    <div class="copy">
-      <p class="eyebrow">
-        <span class="dot" aria-hidden="true"></span>
-        {t('hero.hello')}
-      </p>
-      <h1>{t('hero.title')}</h1>
-      <p class="lead">{t('hero.lead')}</p>
-      <div class="cta">
-        <a class="button primary" href="#experience">
-          {t('hero.cta')}
-          <span aria-hidden="true">↓</span>
-        </a>
-        <ul class="socials">
-          {
-            socials.slice(0, 2).map((s) => (
-              <li>
-                <a class="button ghost" href={s.href} rel="me noopener" target="_blank">
-                  {s.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div class="portrait">
-      <Picture
-        src={portrait}
-        formats={['avif', 'webp']}
-        fallbackFormat="jpg"
-        width={960}
-        height={1200}
-        fit="cover"
-        position="top"
-        widths={[320, 480, 640, 960]}
-        sizes="(max-width: 860px) 280px, 420px"
-        alt="Guillaume Camus"
-        loading="eager"
-        fetchpriority="high"
-      />
+<section class="hero container">
+  <div class="copy">
+    <p class="kicker mono">{t('hero.kicker')}</p>
+    <h1>{t('hero.title')} <em>{t('hero.titleEm')}</em></h1>
+    <p class="lead">{t('hero.lead')}</p>
+    <div class="cta">
+      <a class="btn" href="#experience">{t('hero.cta')}</a>
+      {
+        socials.slice(0, 2).map((s) => (
+          <a class="link" href={s.href} rel="me noopener" target="_blank">
+            {s.label} ↗
+          </a>
+        ))
+      }
     </div>
   </div>
+
+  <figure>
+    <Picture
+      src={portrait}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      width={960}
+      height={1200}
+      fit="cover"
+      position="top"
+      widths={[320, 480, 640, 960]}
+      sizes="(max-width: 820px) 220px, 420px"
+      alt="Guillaume Camus"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <figcaption class="mono">
+      <span>{t('hero.caption')}</span>
+      <span>2026</span>
+    </figcaption>
+  </figure>
 </section>
+
+<div class="container">
+  <div class="figures">
+    <p class="years">
+      <b>{years}</b>
+      <span>{t('about.years')}</span>
+    </p>
+    <div class="focus">
+      <h2 class="mono">{t('hero.focus')}</h2>
+      <ul>
+        {focus[lang].map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+  </div>
+</div>
 
 <style>
   .hero {
-    position: relative;
-    padding-block: clamp(3.5rem, 10vw, 7.5rem) clamp(3rem, 8vw, 6rem);
-    overflow: clip;
-  }
-
-  /* Subtle grid + glow backdrop */
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
-  }
-
-  .grid {
     display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    align-items: center;
-    gap: clamp(2rem, 6vw, 5rem);
+    grid-template-columns: 1.55fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: end;
+    padding-block: clamp(2.5rem, 7vw, 4.5rem) clamp(2.5rem, 5vw, 3.5rem);
   }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.35rem 0.85rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--bg-elevated);
-    color: var(--fg-muted);
-    text-transform: none;
-    letter-spacing: 0;
-  }
-
-  .dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: oklch(0.72 0.17 150);
-    box-shadow: 0 0 0 4px oklch(0.72 0.17 150 / 0.2);
+  .kicker {
+    color: var(--accent);
   }
 
   h1 {
-    margin-block: 1.5rem 1.25rem;
-    font-size: clamp(2.4rem, 6.2vw, 4.6rem);
-    font-weight: 700;
-    letter-spacing: -0.045em;
-    background: linear-gradient(180deg, var(--fg) 40%, color-mix(in oklch, var(--fg) 55%, var(--accent)));
-    background-clip: text;
-    color: transparent;
+    margin: 1.25rem 0 1.75rem;
+    font-size: clamp(2.8rem, 6.4vw, 5.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  h1 em {
+    color: var(--accent);
   }
 
   .lead {
-    max-width: 38rem;
-    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-    color: var(--fg-muted);
+    max-width: 34rem;
+    font: 400 1.2rem/1.55 var(--serif);
+    color: var(--ink-2);
   }
 
   .cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 1.5rem;
+    align-items: center;
     margin-top: 2.25rem;
   }
 
-  .socials {
-    display: contents;
-    list-style: none;
-  }
-
-  .button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: 3rem;
-    padding-inline: 1.4rem;
-    border-radius: 999px;
-    font-weight: 550;
-    font-size: 0.975rem;
+  .btn {
+    padding: 0.85rem 1.4rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+    font-size: 0.95rem;
     text-decoration: none;
-    transition: transform 0.2s var(--ease), background-color 0.2s, border-color 0.2s;
+    transition: background-color 0.2s;
   }
 
-  .button:hover {
-    transform: translateY(-2px);
-  }
-
-  .primary {
-    background: var(--fg);
-    color: var(--bg);
-  }
-
-  .ghost {
-    border: 1px solid var(--border);
-    background: var(--bg-elevated);
-  }
-
-  .ghost:hover {
-    border-color: var(--accent);
-  }
-
-  .portrait {
-    position: relative;
-    justify-self: end;
-    width: min(100%, 400px);
-  }
-
-  .portrait::before {
-    content: '';
-    position: absolute;
-    inset: 8%;
-    z-index: -1;
-    border-radius: 50%;
+  .btn:hover {
     background: var(--accent);
-    filter: blur(70px);
-    opacity: 0.45;
   }
 
-  .portrait :global(img) {
+  .link {
+    font-weight: 500;
+  }
+
+  .link:hover {
+    color: var(--accent);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figure :global(img) {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: top;
-    border-radius: 2.25rem;
-    border: 1px solid var(--border);
-    rotate: 2deg;
-    transition: rotate 0.5s var(--ease);
   }
 
-  .portrait:hover :global(img) {
-    rotate: 0deg;
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.6rem;
+    color: var(--ink-2);
   }
 
-  @media (max-width: 860px) {
-    .grid {
+  .figures {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    border-block: 1px solid var(--rule);
+  }
+
+  .years {
+    padding: 1.5rem 0;
+  }
+
+  .years b {
+    display: block;
+    font: 300 3.6rem/1 var(--serif);
+    letter-spacing: -0.04em;
+  }
+
+  .years span,
+  .focus h2 {
+    color: var(--ink-2);
+  }
+
+  .focus {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.5rem 0 1.5rem 2rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .focus h2 {
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+
+  .focus ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font: 400 1.45rem/1.35 var(--serif);
+  }
+
+  .focus li:not(:last-child)::after {
+    content: '·';
+    margin: 0 0.6rem;
+    color: var(--accent);
+  }
+
+  @media (max-width: 820px) {
+    .hero {
       grid-template-columns: 1fr;
     }
-    .portrait {
+    figure {
       grid-row: 1;
-      justify-self: start;
-      width: 150px;
+      max-width: 220px;
     }
-    .portrait :global(img) {
-      border-radius: 1.5rem;
+    .figures {
+      grid-template-columns: 1fr;
+    }
+    .focus {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      padding-left: 0;
+    }
+    .years b {
+      font-size: 2.8rem;
+    }
+    .focus ul {
+      font-size: 1.15rem;
     }
   }
 </style>

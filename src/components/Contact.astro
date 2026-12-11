@@ -9,113 +9,80 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section id="contact" class="section">
+<section id="contact" class="contact">
   <div class="container">
-    <div class="card panel reveal">
-      <p class="eyebrow">03 — {t('nav.contact')}</p>
-      <h2 class="section-title">{t('contact.title')}</h2>
-      <p class="lead">{t('contact.lead')}</p>
-      <ul class="links">
-        {
-          socials.map((s) => (
-            <li>
-              <a href={s.href} target={s.href.startsWith("mailto:") ? undefined : "_blank"} rel="me noopener">
-                <span>{s.label}</span>
-                <span class="arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    <span class="mono">03 — {t('nav.contact')}</span>
+    <h2>{t('contact.title')} <em>{t('contact.titleEm')}</em></h2>
+    <p class="lead">{t('contact.lead')}</p>
+    <ul class="links">
+      {
+        socials.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              target={s.href.startsWith('mailto:') ? undefined : '_blank'}
+              rel="me noopener"
+            >
+              {s.label} ↗
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <footer class="foot mono">
+      <span>© {new Date().getFullYear()} Guillaume Camus</span>
+      <span>{t('footer.built')}</span>
+    </footer>
   </div>
 </section>
 
-<footer class="footer">
-  <div class="container inner">
-    <span>© {new Date().getFullYear()} Guillaume Camus</span>
-    <span>{t('footer.built')}</span>
-  </div>
-</footer>
-
 <style>
-  .panel {
-    position: relative;
-    overflow: hidden;
-    padding: clamp(2rem, 6vw, 4.5rem);
+  /* inverted block: ink background, paper text, in both modes */
+  .contact {
+    margin-top: clamp(4rem, 9vw, 6.5rem);
+    padding: clamp(3.5rem, 8vw, 5rem) 0 2rem;
+    background: var(--ink);
+    color: var(--paper);
   }
 
-  .panel::after {
-    content: '';
-    position: absolute;
-    right: -10rem;
-    top: -10rem;
-    width: 26rem;
-    height: 26rem;
-    border-radius: 50%;
-    background: var(--accent);
-    filter: blur(110px);
-    opacity: 0.25;
-    pointer-events: none;
+  h2 {
+    margin-top: 1rem;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
   }
 
-  .section-title {
-    margin-bottom: 1rem;
+  em {
+    color: var(--accent-2);
   }
 
   .lead {
-    max-width: 36rem;
-    color: var(--fg-muted);
-    font-size: 1.125rem;
+    margin-top: 1.5rem;
+    font: 400 1.2rem/1.5 var(--serif);
+    opacity: 0.8;
   }
 
   .links {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
     list-style: none;
     padding: 0;
-    margin: 2.5rem 0 0;
-  }
-
-  .links a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: var(--bg);
-    font-weight: 550;
-    text-decoration: none;
-    transition: border-color 0.2s, transform 0.2s var(--ease);
+    margin: 2.5rem 0 4.5rem;
+    font: 400 1.45rem var(--serif);
   }
 
   .links a:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
+    color: var(--accent-2);
   }
 
-  .arrow {
-    color: var(--accent);
-    transition: transform 0.2s var(--ease);
-  }
-
-  .links a:hover .arrow {
-    transform: translate(2px, -2px);
-  }
-
-  .footer {
-    border-top: 1px solid var(--border);
-    color: var(--fg-muted);
-    font-size: 0.875rem;
-  }
-
-  .footer .inner {
+  .foot {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem;
-    padding-block: 2rem;
+    border-top: 1px solid currentColor;
+    padding-top: 0.75rem;
+    opacity: 0.7;
   }
 </style>

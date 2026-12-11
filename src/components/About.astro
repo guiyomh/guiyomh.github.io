@@ -1,5 +1,4 @@
 ---
-import { experiences } from '../data/experiences';
 import { useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -8,199 +7,101 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-
-const firstYear = Math.min(...experiences.flatMap((e) => e.roles.map((r) => Number(r.start.slice(0, 4)))));
-const stats = [
-  { value: `${new Date().getFullYear() - firstYear}+`, label: t('about.years') },
-  { value: '30', label: t('about.team') },
-  { value: String(experiences.length), label: t('about.companies') },
-];
-
-const hobbies = [
-  {
-    label: t('hobby.photo'),
-    icon: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
-  },
-  {
-    label: t('hobby.code'),
-    icon: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
-  },
-  {
-    label: t('hobby.aid'),
-    icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 9v6M9 12h6"/>',
-  },
-  {
-    label: t('hobby.hiking'),
-    icon: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
-  },
-];
+const hobbies = [t('hobby.photo'), t('hobby.hiking'), t('hobby.aid'), t('hobby.code')];
 ---
 
-<section id="about" class="section">
-  <div class="container">
-    <p class="eyebrow">01 — {t('about.title')}</p>
-    <h2 class="section-title visually-hidden">{t('about.title')}</h2>
-    <div class="bento">
-      <div class="card text reveal">
-        <p class="big">{t('about.body1')}</p>
-        <p>{t('about.body2')}</p>
-      </div>
+<section id="about" class="section container">
+  <div class="sec-head">
+    <span class="mono">01 — {t('about.title')}</span>
+    <h2>{t('about.heading')}</h2>
+  </div>
 
-      {
-        stats.map((s) => (
-          <div class="card stat reveal">
-            <span class="value">{s.value}</span>
-            <span class="label">{s.label}</span>
-          </div>
-        ))
-      }
-
-      <a class="card oss reveal" href="https://hub.docker.com/u/webdevops" target="_blank" rel="noopener">
-        <h2 class="small-title">{t('about.oss')} <span aria-hidden="true">↗</span></h2>
-        <p>{t('about.ossBody')}</p>
-      </a>
-
-      <div class="card hobbies reveal">
-        <h2 class="small-title">{t('about.hobbies')}</h2>
-        <ul>
-          {
-            hobbies.map((h) => (
-              <li>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={h.icon} />
-                {h.label}
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+  <div class="about reveal">
+    <div class="text">
+      <p class="dropcap">{t('about.body1')}</p>
+      <p>{t('about.body2')}</p>
+      <p class="muted">{t('about.body3')}</p>
     </div>
+
+    <aside class="aside">
+      <h3 class="mono">{t('about.hobbies')}</h3>
+      <ul>
+        {hobbies.map((h) => <li>{h}</li>)}
+      </ul>
+      <h3 class="mono">{t('about.oss')}</h3>
+      <ul>
+        <li>
+          <a href="https://hub.docker.com/u/webdevops" target="_blank" rel="noopener">{t('about.ossBody')} ↗</a>
+        </li>
+      </ul>
+    </aside>
   </div>
 </section>
 
 <style>
-  .bento {
+  .about {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-
-  .card {
-    padding: clamp(1.5rem, 3vw, 2.25rem);
+    grid-template-columns: var(--label-col) 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2.5rem;
   }
 
   .text {
-    grid-column: span 3;
-    grid-row: span 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1.25rem;
-    color: var(--fg-muted);
-  }
-
-  .big {
-    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
-    line-height: 1.35;
-    letter-spacing: -0.02em;
-    color: var(--fg);
-  }
-
-  .stat {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    grid-column: 2;
+    display: grid;
+    align-content: start;
     gap: 1rem;
-    min-height: 9rem;
   }
 
-  /* 3rd stat sits under the text block on the right column */
-  .stat:nth-of-type(4) {
-    grid-column: 1 / span 1;
-  }
-
-  .value {
-    white-space: nowrap;
-    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1;
+  .dropcap::first-letter {
+    float: left;
+    margin: 0.35rem 0.6rem 0 0;
+    font: 400 4.4rem/0.8 var(--serif);
     color: var(--accent);
   }
 
-  .label {
-    color: var(--fg-muted);
-    font-size: 0.95rem;
+  .muted {
+    color: var(--ink-2);
   }
 
-  .oss {
-    grid-column: span 3;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--fg-muted);
-    text-decoration: none;
-    transition: border-color 0.2s;
+  .aside {
+    border-left: 1px solid var(--rule);
+    padding-left: 1.5rem;
   }
 
-  .oss:hover {
-    border-color: var(--accent);
+  h3 {
+    color: var(--ink-2);
   }
 
-  .oss p {
-    color: var(--fg);
-    font-size: 1.05rem;
-  }
-
-  .hobbies {
-    grid-column: 1 / -1;
-  }
-
-  .small-title {
-    font-size: 0.8125rem;
-    font-family: var(--font-mono);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
-  }
-
-  .hobbies ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  ul {
     list-style: none;
     padding: 0;
-    margin: 1.25rem 0 0;
+    margin: 0.75rem 0 1.75rem;
   }
 
-  .hobbies li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.6rem 1.1rem;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    font-weight: 500;
+  li {
+    padding: 0.3rem 0;
+    border-bottom: 1px dotted var(--ink-2);
   }
 
-  .hobbies svg {
+  li a {
+    text-decoration: none;
+  }
+
+  li a:hover {
     color: var(--accent);
   }
 
-  @media (max-width: 860px) {
-    .bento {
-      grid-template-columns: repeat(2, 1fr);
+  @media (max-width: 820px) {
+    .about {
+      grid-template-columns: 1fr;
     }
-    .text,
-    .oss,
-    .hobbies {
-      grid-column: 1 / -1;
-      grid-row: auto;
+    .text {
+      grid-column: auto;
     }
-    .stat:nth-of-type(4) {
-      grid-column: 1 / -1;
+    .aside {
+      border-left: 0;
+      padding-left: 0;
     }
   }
 </style>

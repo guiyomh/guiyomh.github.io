@@ -19,13 +19,12 @@ npm run preview  # serve ./dist locally
 | Positions and education | `src/data/experiences.ts` |
 | Interface texts (EN / FR) | `src/i18n/ui.ts` |
 | Social links | `socials` in `src/i18n/ui.ts` |
-| Portrait / logos | `src/assets/` |
+| Portrait | `src/assets/portrait.webp` |
 | Colors, fonts, spacing | `src/styles/global.css` |
 
 Each company holds a list of `roles`, most recent first. A new role in the same company goes
 at the top of its `roles` (set `end` on the previous one); a new company goes at the top of
-`experiences`. Logos (white on transparent) are imported at the top of the same file; without
-one, the company's initial is shown.
+`experiences`.
 
 ## Deployment
 

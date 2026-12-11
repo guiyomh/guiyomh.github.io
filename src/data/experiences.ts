@@ -1,10 +1,5 @@
-import type { ImageMetadata } from 'astro';
 import type { Lang } from '../i18n/ui';
 
-import renault from '../assets/logos/renault.png';
-import vozavi from '../assets/logos/vozavi.png';
-import infogene from '../assets/logos/infogene.png';
-import manomano from '../assets/logos/manomano.png';
 
 type Localized<T = string> = Record<Lang, T>;
 
@@ -22,8 +17,6 @@ export interface Role {
 export interface Company {
   company: string;
   website?: string;
-  /** White logo on a transparent background. Without one, the initial is shown. */
-  logo?: ImageMetadata;
   location: string;
   /** Most recent first */
   roles: Role[];
@@ -94,7 +87,6 @@ export const experiences: Company[] = [
   {
     company: 'ManoMano',
     website: 'https://www.manomano.fr/',
-    logo: manomano,
     location: 'Paris, France',
     roles: [
       {
@@ -150,7 +142,6 @@ export const experiences: Company[] = [
   {
     company: 'Infogene',
     website: 'https://www.infogene.fr/',
-    logo: infogene,
     location: 'Neuilly-sur-Seine, France',
     roles: [
       {
@@ -225,7 +216,6 @@ export const experiences: Company[] = [
   },
   {
     company: 'Vozavi',
-    logo: vozavi,
     location: 'Paris, France',
     roles: [
       {
@@ -243,7 +233,6 @@ export const experiences: Company[] = [
   {
     company: 'Renault',
     website: 'https://www.renaultgroup.com/',
-    logo: renault,
     location: 'Le Plessis-Robinson, France',
     roles: [
       {
